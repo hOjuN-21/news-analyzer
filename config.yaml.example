@@ -1,0 +1,30 @@
+# 국가법령정보센터 오픈API 설정
+law_api:
+  api_key: "YOUR_API_KEY_HERE"
+  base_url: "https://www.law.go.kr/DRF/lawService.do"
+
+# 이메일 설정
+email:
+  smtp_server: "smtp.gmail.com"
+  smtp_port: 587
+  sender_email: "your-email@gmail.com"
+  sender_password: "your-app-password"  # Gmail의 경우 앱 비밀번호 사용
+  recipient_emails:
+    - "recipient1@example.com"
+    - "recipient2@example.com"
+
+# 모니터링할 법령 목록
+laws:
+  - name: "위험물안전관리법"
+  - name: "위험물안전관리법 시행령"
+  - name: "위험물안전관리법 시행규칙"
+  - name: "소방시설 설치 및 관리에 관한 법률"
+  - name: "소방시설 설치 및 관리에 관한 법률 시행령"
+  - name: "소방시설 설치 및 관리에 관한 법률 시행규칙"
+  - name: "화재의 예방 및 안전관리에 관한 법률"
+  - name: "화재의 예방 및 안전관리에 관한 법률 시행령"
+  - name: "화재의 예방 및 안전관리에 관한 법률 시행규칙"
+
+# 스케줄 설정
+schedule:
+  check_interval_hours: 24  # 24시간마다 확인
