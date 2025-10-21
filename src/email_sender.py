@@ -39,40 +39,42 @@ class EmailSender:
         Returns:
             HTML 형식의 이메일 본문
         """
-        html_content = """
+        check_date = datetime.now().strftime('%Y년 %m월 %d일 %H:%M:%S')
+
+        html_content = f"""
         <html>
         <head>
             <style>
-                body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
-                h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; }
-                h2 { color: #34495e; margin-top: 30px; }
-                .law-item {
+                body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
+                h1 {{ color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; }}
+                h2 {{ color: #34495e; margin-top: 30px; }}
+                .law-item {{
                     background-color: #f8f9fa;
                     padding: 15px;
                     margin: 15px 0;
                     border-left: 4px solid #3498db;
                     border-radius: 4px;
-                }
-                .law-name { font-size: 18px; font-weight: bold; color: #2c3e50; }
-                .law-info { margin: 8px 0; }
-                .label { font-weight: bold; color: #555; }
-                .value { color: #2c3e50; }
-                .updated { color: #e74c3c; font-weight: bold; }
-                .no-update { color: #27ae60; }
-                .footer {
+                }}
+                .law-name {{ font-size: 18px; font-weight: bold; color: #2c3e50; }}
+                .law-info {{ margin: 8px 0; }}
+                .label {{ font-weight: bold; color: #555; }}
+                .value {{ color: #2c3e50; }}
+                .updated {{ color: #e74c3c; font-weight: bold; }}
+                .no-update {{ color: #27ae60; }}
+                .footer {{
                     margin-top: 40px;
                     padding-top: 20px;
                     border-top: 1px solid #ddd;
                     color: #7f8c8d;
                     font-size: 12px;
-                }
+                }}
             </style>
         </head>
         <body>
             <h1>📋 법령 정보 업데이트 알림</h1>
             <p>국가법령정보센터에서 확인한 법령 정보입니다.</p>
             <p><strong>확인 일시:</strong> {check_date}</p>
-        """.format(check_date=datetime.now().strftime('%Y년 %m월 %d일 %H:%M:%S'))
+        """
 
         # 업데이트된 법령과 업데이트 없는 법령 분리
         updated_laws = [law for law in law_updates if law.get('updated', False)]
@@ -80,13 +82,19 @@ class EmailSender:
 
         # 업데이트된 법령이 있는 경우
         if updated_laws:
-            html_content += """
-            <h2>🔔 업데이트된 법령 ({count}건)</h2>
-            """.format(count=len(updated_laws))
+            html_content += f"""
+            <h2>🔔 업데이트된 법령 ({len(updated_laws)}건)</h2>
+            """
 
             for law in updated_laws:
                 law_info = law.get('law_info', {})
-                html_content += """
+                name = law_info.get('name', '정보 없음')
+                revision_date = self._format_date(law_info.get('revision_date', ''))
+                enforcement_date = self._format_date(law_info.get('enforcement_date', ''))
+                law_no = law_info.get('law_no', '정보 없음')
+                law_id = law_info.get('law_id', '정보 없음')
+
+                html_content += f"""
                 <div class="law-item">
                     <div class="law-name">{name}</div>
                     <div class="law-info">
@@ -106,23 +114,20 @@ class EmailSender:
                         <span class="value">{law_id}</span>
                     </div>
                 </div>
-                """.format(
-                    name=law_info.get('name', '정보 없음'),
-                    revision_date=self._format_date(law_info.get('revision_date', '')),
-                    enforcement_date=self._format_date(law_info.get('enforcement_date', '')),
-                    law_no=law_info.get('law_no', '정보 없음'),
-                    law_id=law_info.get('law_id', '정보 없음')
-                )
+                """
 
         # 업데이트 없는 법령
         if no_update_laws:
-            html_content += """
-            <h2>✅ 변경사항 없는 법령 ({count}건)</h2>
-            """.format(count=len(no_update_laws))
+            html_content += f"""
+            <h2>✅ 변경사항 없는 법령 ({len(no_update_laws)}건)</h2>
+            """
 
             for law in no_update_laws:
                 law_info = law.get('law_info', {})
-                html_content += """
+                name = law_info.get('name', '정보 없음')
+                revision_date = self._format_date(law_info.get('revision_date', ''))
+
+                html_content += f"""
                 <div class="law-item">
                     <div class="law-name">{name}</div>
                     <div class="law-info">
@@ -130,10 +135,7 @@ class EmailSender:
                         <span class="value no-update">{revision_date}</span>
                     </div>
                 </div>
-                """.format(
-                    name=law_info.get('name', '정보 없음'),
-                    revision_date=self._format_date(law_info.get('revision_date', ''))
-                )
+                """
 
         html_content += """
             <div class="footer">
