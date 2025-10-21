@@ -1,6 +1,9 @@
 # Config files with sensitive data
 config.yaml
 
+# Demo generated files
+email_preview.html
+
 # Python
 __pycache__/
 *.py[cod]
